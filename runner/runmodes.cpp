@@ -22,7 +22,7 @@ void normalRun(std::string file, std::string out) {
     buffer << input.rdbuf();
     std::string content = buffer.str();
 
-    const AST ast = createAST(tokenize(content));
+    const AST ast = createAST(tokenize(content, file));
 
     checkAST(ast);
     const auto bytecode = generateBytecode(ast);
@@ -54,7 +54,7 @@ void debugRun(std::string file, std::string out) {
     buffer << input.rdbuf();
     std::string content = buffer.str();
 
-    const std::vector<Token> tokens = tokenize(content);
+    const std::vector<Token> tokens = tokenize(content, file);
     show(tokens);
 
     const AST ast = createAST(tokens);
@@ -91,7 +91,7 @@ void timeRun(std::string file, std::string out) {
     std::string content = buffer.str();
 
     auto lexstart = std::chrono::high_resolution_clock::now();
-    auto tokens = tokenize(content);
+    auto tokens = tokenize(content, file);
     auto lexend = std::chrono::high_resolution_clock::now();
     auto lextime = std::chrono::duration_cast<std::chrono::nanoseconds>(lexend - lexstart).count();
     std::cout << "Lexing time: " << lextime << " nanoseconds." << std::endl;
@@ -171,5 +171,5 @@ void checkRun(std::string file) {
     buffer << input.rdbuf();
     std::string content = buffer.str();
     
-    checkAST(createAST(tokenize(content)));
+    checkAST(createAST(tokenize(content, file)));
 }

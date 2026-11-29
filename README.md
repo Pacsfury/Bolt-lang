@@ -254,6 +254,19 @@ write status;
 
 `read` reads input into an existing variable.
 
+### Import
+
+`module.blt`
+```bolt
+var works = "yea bro";
+```
+
+`main.blt`
+```bolt
+import module;
+write works;
+```
+
 ### Arithmetic
 
 ```bolt

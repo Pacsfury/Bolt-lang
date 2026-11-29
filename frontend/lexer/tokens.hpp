@@ -10,7 +10,7 @@ enum class tokens {
 
 struct Token {
     tokens type;
-    std::string_view value;
+    std::string value;
 };
 
-std::vector<Token> tokenize(const std::string& src);
+std::vector<Token> tokenize(const std::string& src, const std::string& source_file = "");

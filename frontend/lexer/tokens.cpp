@@ -1,12 +1,19 @@
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
+#include <sstream>
 
+#include "../../debug/errors.hpp"
 #include "tokens.hpp"
 
-std::vector<Token> tokenize(const std::string& src) {
+namespace {
+std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::path& base_directory,
+                                 std::unordered_set<std::string>& imported_paths) {
     std::vector<Token> result;
     size_t i = 0;
     size_t length = src.size();
@@ -127,6 +134,71 @@ std::vector<Token> tokenize(const std::string& src) {
                 t.type = tokens::if_stmt;
             } else if (view == "while") {
                 t.type = tokens::while_stmt;
+            } else if (view == "import") {
+                while (i < length && std::isspace(static_cast<unsigned char>(src[i]))) {
+                    ++i;
+                }
+
+                std::string filename;
+                if (i < length && (src[i] == '"' || src[i] == '\'')) {
+                    const char quote = src[i++];
+                    const size_t filename_start = i;
+                    while (i < length && src[i] != quote) {
+                        ++i;
+                    }
+                    if (i == length) {
+                        throwError("Bolt Import Error: unterminated import path");
+                    }
+                    filename.assign(src, filename_start, i - filename_start);
+                    ++i;
+                } else {
+                    const size_t filename_start = i;
+                    while (i < length && !std::isspace(static_cast<unsigned char>(src[i])) && src[i] != ';') {
+                        ++i;
+                    }
+                    filename.assign(src, filename_start, i - filename_start);
+                }
+
+                if (filename.empty()) {
+                    throwError("Bolt Import Error: expected a file name after 'import'");
+                }
+                while (i < length && std::isspace(static_cast<unsigned char>(src[i]))) {
+                    ++i;
+                }
+                if (i == length || src[i] != ';') {
+                    throwError("Bolt Syntax Error: expected ';' after import");
+                }
+                ++i;
+
+                std::filesystem::path import_path(filename);
+                if (import_path.extension().empty()) {
+                    import_path += ".blt";
+                }
+                if (import_path.is_relative()) {
+                    import_path = base_directory / import_path;
+                }
+                import_path = std::filesystem::absolute(import_path).lexically_normal();
+                if (imported_paths.insert(import_path.string()).second) {
+                    std::ifstream file(import_path, std::ios::binary | std::ios::ate);
+                    if (!file.is_open()) {
+                        throwError("Bolt Import Error: couldn't open '" + import_path.string() + "'");
+                    }
+
+                    const auto file_size = file.tellg();
+                    std::string file_contents(file_size > 0 ? static_cast<size_t>(file_size) : 0, '\0');
+                    if (file_size > 0) {
+                        file.seekg(0);
+                        file.read(file_contents.data(), file_size);
+                    }
+
+                    auto imported_tokens = tokenize_impl(file_contents, import_path.parent_path(), imported_paths);
+                    if (!imported_tokens.empty()) {
+                        imported_tokens.pop_back();
+                    }
+                    result.insert(result.end(), imported_tokens.begin(), imported_tokens.end());
+                }
+
+                continue;
             } else if (token_len >= 2 && view.front() == view.back() &&
                        (view.front() == '"' || view.front() == '\'')) {
                 if (token_len == 3) {  // '"' + char + '"'
@@ -134,16 +206,16 @@ std::vector<Token> tokenize(const std::string& src) {
                 } else {
                     t.type = tokens::c_str;
                 }
-                t.value = view.substr(1, token_len - 2);
+                t.value = std::string(view.substr(1, token_len - 2));
 
             } else if (std::all_of(view.begin(), view.end(), [](unsigned char c) {
                            return std::isdigit(c) != 0;
                        })) {
                 t.type = tokens::c_int;
-                t.value = view;
+                t.value = std::string(view);
             } else {
                 t.type = tokens::identifier;
-                t.value = view;
+                t.value = std::string(view);
             }
             result.push_back(t);
         } else {
@@ -154,4 +226,16 @@ std::vector<Token> tokenize(const std::string& src) {
     result.emplace_back(Token{tokens::eof});
 
     return result;
+}
+}  // namespace
+
+std::vector<Token> tokenize(const std::string& src, const std::string& source_file) {
+    std::filesystem::path base_directory = std::filesystem::current_path();
+    std::unordered_set<std::string> imported_paths;
+    if (!source_file.empty()) {
+        const auto source_path = std::filesystem::absolute(source_file).lexically_normal();
+        base_directory = source_path.parent_path();
+        imported_paths.insert(source_path.string());
+    }
+    return tokenize_impl(src, base_directory, imported_paths);
 }

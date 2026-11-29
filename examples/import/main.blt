@@ -1,0 +1,4 @@
+import imported;
+write works;
+
+// ./bolt build examples/import/main.blt
