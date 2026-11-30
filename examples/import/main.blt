@@ -1,4 +1,8 @@
+/*
+    examples/
+        import/
+            main.blt
+                -- File importing
+*/
 import imported;
 write works;
-
-// ./bolt build examples/import/main.blt

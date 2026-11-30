@@ -20,6 +20,7 @@ and compiling source into bytecode for the Bolt Virtual Machine (BVM).
 - Debug and timing build modes
 - Standalone executables containing the VM and compiled program
 - If-else
+- While
 - Import
 
 ## Requirements
@@ -278,6 +279,14 @@ var result = 10 + 20 * 30 - 40 / 2;
 
 Bolt currently supports `+`, `-`, `*`, and `/`, and `==`, `!=`.
 
+### While
+
+```bolt
+while ... {
+  ---
+}
+```
+
 ### Functions
 
 Function syntax is experimental and may change:
@@ -312,6 +321,7 @@ Example programs are in [`examples/`](examples/):
 - [`examples/scopes.blt`](examples/scopes.blt) - scopes
 - [`examples/if-else.blt`](examples/if-else.blt) - control flow
 - [`examples/questions.blt`](examples/questions.blt) - io and variables
+- [`examples/while.blt`](examples/while.blt) - while loops
 - [`examples/import`](examples/import) - how does import work?
 
 More examples as new features keep coming.
