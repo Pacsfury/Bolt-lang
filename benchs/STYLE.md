@@ -11,7 +11,7 @@ Every benchmark submission must include:
 - Compilation breakdown (`bolt time <file>`)
 - Bolt Virtual Machine (BVM) execution time
 
-*> **Note:** BVM execution time is omitted for benchmarks containing `read` to exclude interactive I/O wait times.*
+> **Note:** BVM execution time is omitted for benchmarks containing `read` to exclude interactive I/O wait times.
 
 ---
 
