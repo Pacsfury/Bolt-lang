@@ -324,16 +324,3 @@ Or: 0.041 ms.
 VM Execution time: 49900 nanoseconds.
 Or: 0.0499 ms.
 ```
-
-> Important: none of this benchmarks uses constant folding, DCE, etc, as these will come in a future module (optimizer) executed only with the -O1 or -O2 flags!
-
-## Contribute a Benchmark
-
-Want to share how Bolt runs on your machine?
-
-1. Create a `benchmark/` folder in the root directory (if it doesn't exist yet).
-2. Run the exact same benchmark files in **Release** mode and copy this template with your own environment details, date, and timings.
-3. Name your file `BENCH-<OS>-<CPU>-<COMPILER>.md` (for example, `BENCH-WIN11-I5-MSVC.md`).
-4. Open a Pull Request!
-
-> Important! Follow naming conventions already used by other files and don't repeat a benchmark already done! If you do, update it if it's too old, but don't create a new file for it!
