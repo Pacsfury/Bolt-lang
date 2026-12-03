@@ -2,11 +2,11 @@
 #include <cctype>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <unordered_set>
 #include <vector>
-#include <sstream>
 
 #include "../../debug/errors.hpp"
 #include "tokens.hpp"
@@ -79,6 +79,15 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
             case ';':
                 t.type = tokens::semi;
                 break;
+            case ':':
+                t.type = tokens::colon;
+                break;
+            case '(':
+                t.type = tokens::l_paren;
+                break;
+            case ')':
+                t.type = tokens::r_paren;
+                break;
             case '{':
                 t.type = tokens::scope_begin;
                 break;
@@ -109,7 +118,8 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
             }
         } else {
             while (i < length && actual != ' ' && actual != '\t' && actual != '\n' && actual != '\r' && actual != '+' &&
-                   actual != '-' && actual != '*' && actual != '/' && actual != '=' && actual != '!' && actual != ';') {
+                   actual != '-' && actual != '*' && actual != '/' && actual != '=' && actual != '!' && actual != ';' &&
+                   actual != ':' && actual != '(') {
                 if (++i >= length) {
                     break;
                 }
@@ -134,6 +144,14 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                 t.type = tokens::if_stmt;
             } else if (view == "while") {
                 t.type = tokens::while_stmt;
+            } else if (view == "fn") {
+                t.type = tokens::fn_def;
+            } else if (view == "str") {
+                t.type = tokens::l_str;
+            } else if (view == "int") {
+                t.type = tokens::l_int;
+            } else if (view == "char") {
+                t.type = tokens::l_char;
             } else if (view == "import") {
                 while (i < length && std::isspace(static_cast<unsigned char>(src[i]))) {
                     ++i;
@@ -199,8 +217,7 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                 }
 
                 continue;
-            } else if (token_len >= 2 && view.front() == view.back() &&
-                       (view.front() == '"' || view.front() == '\'')) {
+            } else if (token_len >= 2 && view.front() == view.back() && (view.front() == '"' || view.front() == '\'')) {
                 if (token_len == 3) {  // '"' + char + '"'
                     t.type = tokens::c_char;
                 } else {
@@ -208,9 +225,7 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                 }
                 t.value = std::string(view.substr(1, token_len - 2));
 
-            } else if (std::all_of(view.begin(), view.end(), [](unsigned char c) {
-                           return std::isdigit(c) != 0;
-                       })) {
+            } else if (std::all_of(view.begin(), view.end(), [](unsigned char c) { return std::isdigit(c) != 0; })) {
                 t.type = tokens::c_int;
                 t.value = std::string(view);
             } else {

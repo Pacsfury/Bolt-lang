@@ -10,7 +10,7 @@
 #include "print.hpp"
 
 std::string_view tokenToString(tokens type) {
-    static constexpr std::array<std::string_view, 21> token_names = {
+    static constexpr std::array<std::string_view, 28> token_names = {
         "var",         // 0
         "c_int",       // 1
         "plus",        // 2
@@ -31,7 +31,14 @@ std::string_view tokenToString(tokens type) {
         "equalequal",  // 17
         "notequal",    // 18
         "if_stmt",     // 19
-        "while_stmt"   // 20
+        "while_stmt",  // 20
+        "fn_def",      // 21
+        "r_paren",     // 22
+        "l_paren",     // 23
+        "colon",       // 24
+        "l_str",       // 25
+        "l_int",       // 26
+        "l_char"       // 27
     };
 
     auto index = static_cast<size_t>(type);
@@ -58,7 +65,7 @@ void show(const AST& ast) {
             std::cout << "  VarRead: " << ast.strings[read->name_index] << "\n";
         } else if (auto vardecl = std::get_if<VarDecl>(&n.data)) {
             std::cout << "  VarDecl: [name] " << ast.strings[vardecl->name_index] << " [value_node_index] "
-                      << vardecl->initializer << " [other] const=" << vardecl->isconst << "\n";
+                      << vardecl->initializer << " [type] " << vardecl->type << " [other] const=" << vardecl->isconst << "\n";
         } else if (auto write = std::get_if<WriteNode>(&n.data)) {
             std::cout << "  WriteNode: " << write->str << "\n";
         } else if (auto binop = std::get_if<iBinOpNode>(&n.data)) {

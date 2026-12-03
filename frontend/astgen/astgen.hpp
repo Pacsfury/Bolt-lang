@@ -21,6 +21,7 @@ struct VarRead {
 struct VarDecl {
     NodeId initializer;
     int name_index;
+    std::string type;
     bool isconst = false;
     int runtime_index = -1;
 };

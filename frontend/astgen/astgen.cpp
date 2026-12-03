@@ -55,6 +55,24 @@ char operator_character(tokens type) {
     }
 }
 
+std::string infer_type(const Token& current) {
+    switch (current.type) {
+        case tokens::c_int: {
+            return "int";
+        }
+        case tokens::c_char: {
+            return "char";
+        }
+        case tokens::c_str: {
+            return "str";
+        }
+        case tokens::identifier: {
+            return current.value;
+        }
+    }
+    return "int";
+}
+
 NodeId parse_primary(ParserState& state, AST& ast) {
     const Token& current = consume_token(state);
 
@@ -232,16 +250,37 @@ AST createAST(const std::vector<Token>& tokens) {
                     throwError("Bolt Syntax Error: expected variable name after declaration");
                 }
 
+                std::string type = "";
+                if (peek_token(state).type == tokens::colon) {
+                    consume_token(state);
+                    switch (consume_token(state).type) {
+                        case tokens::l_str:
+                            type = "str";
+                            break;
+                        case tokens::l_int:
+                            type = "int";
+                            break;
+                        case tokens::l_char:
+                            type = "char";
+                            break;
+                        default:
+                            throwError("Bolt Syntax Error: expected type after ':'");
+                    }
+                }
+
                 if (peek_token(state).type != tokens::equal) {
                     throwError("Bolt Syntax Error: expected '=' after variable name");
                 }
                 consume_token(state);  // consume '='
 
                 const Token& initializer = peek_token(state);
+                if (type.empty()) {
+                    type = infer_type(initializer);
+                }
                 const int name_index = ast.add_string(std::string(name_token.value));
                 const int runtime_index = next_runtime_slot++;
                 runtime_scopes.back()[std::string(name_token.value)] = runtime_index;
-                VarDecl vardecl{parse_expression(state, ast), name_index, is_const, runtime_index};
+                VarDecl vardecl{parse_expression(state, ast), name_index, type, is_const, runtime_index};
                 remember_string_value(name_index, initializer);
                 ast.add_node(Node{vardecl});
 

@@ -22,6 +22,7 @@ and compiling source into bytecode for the Bolt Virtual Machine (BVM).
 - If-else
 - While
 - Import
+- Basic type annotation and inference
 
 ## Requirements
 
@@ -233,14 +234,18 @@ Constants can be declared with `const`:
 const base = 100;
 ```
 
-Explicit type annotations are recognized in some syntax experiments, but they
-are not fully supported yet.
+Declarations can include an optional `int`, `str`, or `char` type annotation:
 
 ```bolt
-var points: i16 = 45;
+var name: str = "hi";
+var count: int = 45;
+var initial: char = 'B';
 ```
 
-The safest current form is to declare variables without an explicit type.
+Annotations are accepted but do not yet enforce that the initializer has the
+annotated type. Declarations without an annotation are still supported.
+
+> **THE CHECKER DOES NOT CHECK THE TYPES YET**
 
 ### Input
 
