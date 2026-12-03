@@ -96,10 +96,9 @@ Keep identifiers uppercase and concise. If a name exceeds 6 characters, truncate
 
 Want to share how Bolt performs on your machine?
 
-1. Create a `benchmark/` folder in the root directory (if it doesn't exist yet).
-2. Build Bolt in **Release** mode and run the exact same benchmark suite.
+1. Build Bolt and benchmark suite.
 3. Copy the template above and fill in your environment details, date, and timings.
 4. Name your file `<OS>-<CPU>-<COMPILER>.md` (for example: `WIN11-I5-MSVC.md`).
 5. Open a Pull Request!
 
-> **Important:** Check existing files in `benchmark/` before submitting. Follow established naming conventions and update an existing file rather than creating a duplicate for the same hardware/OS/compiler combination.
+> **Important:** Check existing files in `benchs/` before submitting. Follow established naming conventions and update an existing file rather than creating a duplicate for the same hardware/OS/compiler combination.
