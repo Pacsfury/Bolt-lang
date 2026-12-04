@@ -24,6 +24,7 @@ Every benchmark includes:
 | **5. 5,000-Line Stress** | 4,999 | 3.0280 ms | **~1.65M LOC/s** | 0.0685 ms |
 | **6. 1,000 If-Else Stress** | 2,001 | 2.0908 ms | ~957k LOC/s | 0.0203 ms |
 | **7. Fixed-Domain Sorter** | 707 | 0.3148 ms | **~2.25M LOC/s** | 0.0499 ms |
+| **8. Import-Heavy Lexer Stress** | 20,002 | 29.9005 ms | ~669k LOC/s | 0.1448 ms |
 
 
 ## Benchmark 1: Output
@@ -323,4 +324,62 @@ Or: 0.041 ms.
 ```
 VM Execution time: 49900 nanoseconds.
 Or: 0.0499 ms.
+```
+
+## Benchmark 8: Import-Heavy Lexer Stress
+
+Generates a main file that imports 20,000 variable declarations. The long, unique identifiers and string values exercise the transfer of imported tokens into the main token vector.
+
+**Bash generator**
+```bash
+mkdir -p import-stress
+printf 'import imported;\nwrite "Import benchmark complete.";\n' > import-stress/main.blt
+{
+  for ((i=1; i<=20000; i++)); do
+    printf 'var benchmark_identifier_%06d = "payload value wider than SSO";\n' "$i"
+  done
+} > import-stress/imported.blt
+```
+
+**PowerShell generator**
+```powershell
+$benchmarkDir = Join-Path $PWD 'import-stress'
+New-Item -ItemType Directory -Force -Path $benchmarkDir | Out-Null
+[System.IO.File]::WriteAllLines(
+    (Join-Path $benchmarkDir 'main.blt'),
+    [string[]]@('import imported;', 'write "Import benchmark complete.";'),
+    [System.Text.Encoding]::ASCII
+)
+
+$writer = [System.IO.StreamWriter]::new(
+    (Join-Path $benchmarkDir 'imported.blt'),
+    $false,
+    [System.Text.Encoding]::ASCII
+)
+try {
+    for ($i = 1; $i -le 20000; $i++) {
+        $writer.WriteLine(('var benchmark_identifier_{0:D6} = "payload value wider than SSO";' -f $i))
+    }
+}
+finally {
+    $writer.Dispose()
+}
+```
+
+**Compilation**
+```
+Lexing time: 11710700 nanoseconds.
+Or: 11.7107 ms.
+ASTgen time: 14276600 nanoseconds.
+Or: 14.2766 ms.
+Checking time: 2756500 nanoseconds.
+Or: 2.7565 ms.
+Codegen time: 1156700 nanoseconds.
+Or: 1.1567 ms.
+```
+
+**Execution**
+```
+VM Execution time: 144800 nanoseconds.
+Or: 0.1448 ms.
 ```

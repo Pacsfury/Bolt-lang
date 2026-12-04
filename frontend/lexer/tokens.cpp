@@ -2,6 +2,7 @@
 #include <cctype>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -213,7 +214,8 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                     if (!imported_tokens.empty()) {
                         imported_tokens.pop_back();
                     }
-                    result.insert(result.end(), imported_tokens.begin(), imported_tokens.end());
+                    result.insert(result.end(), std::make_move_iterator(imported_tokens.begin()),
+                                  std::make_move_iterator(imported_tokens.end()));
                 }
 
                 continue;
