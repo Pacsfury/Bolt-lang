@@ -17,7 +17,7 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
     std::vector<Token> result;
     size_t i = 0;
     size_t length = src.size();
-    result.reserve(length / 4);
+    result.reserve(length / 2);
 
     while (i < length) {
         char actual = src[i];
@@ -119,7 +119,7 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
         } else {
             while (i < length && actual != ' ' && actual != '\t' && actual != '\n' && actual != '\r' && actual != '+' &&
                    actual != '-' && actual != '*' && actual != '/' && actual != '=' && actual != '!' && actual != ';' &&
-                   actual != ':' && actual != '(') {
+                   actual != ':' && actual != '(' && actual != '}' && actual != ')' && actual != ',') {
                 if (++i >= length) {
                     break;
                 }
