@@ -74,7 +74,7 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                     result.push_back(t);
                     continue;
                 }
-                t.type = tokens::equal;
+                throwError("Bolt Syntax Error: unexpected token '!'");
                 break;
             case ';':
                 t.type = tokens::semi;
