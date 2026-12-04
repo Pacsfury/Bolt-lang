@@ -157,7 +157,7 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                     ++i;
                 }
 
-                std::string filename;
+                std::string_view filename;
                 if (i < length && (src[i] == '"' || src[i] == '\'')) {
                     const char quote = src[i++];
                     const size_t filename_start = i;
@@ -167,14 +167,14 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                     if (i == length) {
                         throwError("Bolt Import Error: unterminated import path");
                     }
-                    filename.assign(src, filename_start, i - filename_start);
+                    filename = std::string_view(src).substr(filename_start, i - filename_start);
                     ++i;
                 } else {
                     const size_t filename_start = i;
                     while (i < length && !std::isspace(static_cast<unsigned char>(src[i])) && src[i] != ';') {
                         ++i;
                     }
-                    filename.assign(src, filename_start, i - filename_start);
+                    filename = std::string_view(src).substr(filename_start, i - filename_start);
                 }
 
                 if (filename.empty()) {
@@ -188,7 +188,7 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                 }
                 ++i;
 
-                std::filesystem::path import_path(filename);
+                std::filesystem::path import_path(filename.begin(), filename.end());
                 if (import_path.extension().empty()) {
                     import_path += ".blt";
                 }
