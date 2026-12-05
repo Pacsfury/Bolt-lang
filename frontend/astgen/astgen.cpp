@@ -84,10 +84,10 @@ NodeId parse_primary(ParserState& state, AST& ast) {
             return ast.add_node(Node{Literal{static_cast<unsigned char>(current.value[0])}});
         }
         case tokens::c_str: {
-            return ast.add_node(Node{Literal{ast.add_string(std::string(current.value))}});
+            return ast.add_node(Node{Literal{ast.add_string(current.value)}});
         }
         case tokens::identifier: {
-            const int name_index = ast.add_string(std::string(current.value));
+            const int name_index = ast.add_string(current.value);
             int runtime_index = -1;
             if (state.runtime_scopes != nullptr) {
                 for (auto it = state.runtime_scopes->rbegin(); it != state.runtime_scopes->rend(); ++it) {
@@ -126,8 +126,9 @@ NodeId parse_expression(ParserState& state, AST& ast) {
 
 AST createAST(const std::vector<Token>& tokens) {
     AST ast;
-    ast.nodes.reserve(tokens.size());
+    ast.nodes.reserve(tokens.size() * 2);
     ast.strings.reserve(tokens.size());
+    ast.string_to_index.reserve(tokens.size());
     std::vector<int> string_values;
     std::vector<bool> runtime_string_values;
     size_t scope_depth = 0;
@@ -154,9 +155,9 @@ AST createAST(const std::vector<Token>& tokens) {
         int string_index = -1;
         bool is_runtime_string = false;
         if (value.type == tokens::c_str || value.type == tokens::c_char) {
-            string_index = ast.add_string(std::string(value.value));
+            string_index = ast.add_string(value.value);
         } else if (value.type == tokens::identifier) {
-            const auto source = ast.string_to_index.find(std::string(value.value));
+            const auto source = ast.string_to_index.find(value.value);
             if (source != ast.string_to_index.end() && source->second >= 0 &&
                 static_cast<size_t>(source->second) < string_values.size() &&
                 string_values[source->second] != -1) {
@@ -277,7 +278,7 @@ AST createAST(const std::vector<Token>& tokens) {
                 if (type.empty()) {
                     type = infer_type(initializer);
                 }
-                const int name_index = ast.add_string(std::string(name_token.value));
+                const int name_index = ast.add_string(name_token.value);
                 const int runtime_index = next_runtime_slot++;
                 runtime_scopes.back()[std::string(name_token.value)] = runtime_index;
                 VarDecl vardecl{parse_expression(state, ast), name_index, type, is_const, runtime_index};
@@ -306,7 +307,7 @@ AST createAST(const std::vector<Token>& tokens) {
                 consume_token(state);  // consume '='
 
                 const Token& initializer = peek_token(state);
-                const auto name = ast.string_to_index.find(std::string(name_token.value));
+                const auto name = ast.string_to_index.find(name_token.value);
                 if (name == ast.string_to_index.end()) {
                     throwError("Bolt Compile Error: Variable '" + std::string(name_token.value) +
                                "' is used before declaration");
@@ -353,7 +354,7 @@ AST createAST(const std::vector<Token>& tokens) {
                         throwError("Bolt Compile Error: Variable '" + std::string(output.value) +
                                    "' is used before declaration");
                     }
-                    const auto name = ast.string_to_index.find(std::string(output.value));
+                    const auto name = ast.string_to_index.find(output.value);
                     if (name == ast.string_to_index.end() ||
                         static_cast<size_t>(name->second) >= string_values.size() ||
                         string_values[name->second] == -1) {
@@ -399,7 +400,7 @@ AST createAST(const std::vector<Token>& tokens) {
                 if (name_token.type != tokens::identifier) {
                     throwError("Bolt Syntax Error: expected variable name after 'read'");
                 }
-                node.var_idx = ast.add_string(std::string(name_token.value));
+                node.var_idx = ast.add_string(name_token.value);
                 ensure_variable_slot(node.var_idx);
                 runtime_string_values[node.var_idx] = true;
                 for (auto it = runtime_scopes.rbegin(); it != runtime_scopes.rend(); ++it) {
