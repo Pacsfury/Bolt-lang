@@ -93,6 +93,15 @@ void show(const AST& ast) {
                 std::cout << ast.strings[arg.name_index] << ": " << arg.type;
             }
             std::cout << " [return type] " << fn->return_type << "\n";
+        } else if (auto fn = std::get_if<FnCall>(&n.data)) {
+            std::cout << "  FnCall: [name] " << fn->name
+                      << " [args] ";
+            for (size_t i = 0; i < fn->args.size(); ++i) {
+                if (i != 0) {
+                    std::cout << ", ";
+                }
+                std::cout << fn->args[i];
+            }
         }
     }
     std::cout << "\n";
