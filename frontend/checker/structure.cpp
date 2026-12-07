@@ -11,6 +11,7 @@ void checkAST(const AST& ast) {
     ScopeTable scopes;
     enterScope(scopes);
     size_t scope_depth = 0;
+    const FnDef* pending_function = nullptr;
     const auto is_expression = [&](NodeId id, size_t before) {
         if (id >= before || id >= ast.nodes.size()) {
             return false;
@@ -29,6 +30,12 @@ void checkAST(const AST& ast) {
                 if constexpr (std::is_same_v<T, ScopeBegin>) {
                     enterScope(scopes);
                     ++scope_depth;
+                    if (pending_function != nullptr && pending_function->body == index) {
+                        for (const FnArg& arg : pending_function->args) {
+                            registervar(scopes, arg.name_index, ast.strings[arg.name_index], false);
+                        }
+                        pending_function = nullptr;
+                    }
                 } else if constexpr (std::is_same_v<T, ScopeEnd>) {
                     if (scope_depth == 0) {
                         throwError("Bolt Syntax Error: unmatched '}'");
@@ -65,6 +72,8 @@ void checkAST(const AST& ast) {
                     }
                 } else if constexpr (std::is_same_v<T, ReadNode>) {
                     checkAssignment(scopes, value.var_idx, ast.strings[value.var_idx]);
+                } else if constexpr (std::is_same_v<T, FnDef>) {
+                    pending_function = &value;
                 }
             },
             n.data);

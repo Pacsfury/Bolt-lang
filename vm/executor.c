@@ -8,6 +8,7 @@
 #include "../common/bytecode.h"
 #include "vector.h"
 #include "executor.h"
+#include "calls.h"
 
 typedef char compile_time_assert_opcodes[(OP_COUNT <= 256) ? 1 : -1];
 
@@ -181,6 +182,7 @@ void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
     const uint8_t* ip = code;
     DynamicStack dataStack;
     init_stack(&dataStack, 16);
+    init_stack(&call_stack, 16);
     int* sp = s->sp;
     int* limit = s->limit;
     int* base = s->base;
@@ -193,7 +195,7 @@ void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
         [OP_PUSH] = &&L_PUSH,  [OP_POP] = &&L_POP, [OP_ADD] = &&L_ADD,   [OP_SUB] = &&L_SUB,
         [OP_MUL] = &&L_MUL,    [OP_DIV] = &&L_DIV, [OP_HALT] = &&L_HALT, [OP_STORE] = &&L_STORE, [OP_LOAD] = &&L_LOAD,
         [OP_DEL] = &&L_DEL, [OP_PRINT] = &&L_PRINT, [OP_EQU] = &&L_EQU, [OP_READ] = &&L_READ,
-        [OP_NEQ] = &&L_NEQ, [OP_PRINT_VAR] = &&L_PRINT_VAR, [OP_JMP] = &&L_JMP, [OP_JZ] = &&L_JZ
+        [OP_NEQ] = &&L_NEQ, [OP_PRINT_VAR] = &&L_PRINT_VAR, [OP_JMP] = &&L_JMP, [OP_JZ] = &&L_JZ, [OP_CALL] = &&L_CALL, [OP_RET] = &&L_RET
     };
 #define NEXT() goto* dispatch[*ip++]
 #define CASE(name) L_##name:
@@ -255,6 +257,7 @@ void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
     CASE(HALT) {
         s->sp = sp;
         free_stack(&dataStack);
+        free_stack(&call_stack);
         return;
     }
 
@@ -373,6 +376,19 @@ void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
         int right = *--sp;
         int left = *--sp;
         *sp++ = left != right;
+        NEXT();
+    }
+
+    CASE(CALL) {
+        int target = read_int(&ip);
+        call_push((int)(ip - code));
+        ip = code + target;
+        NEXT();
+    }
+
+    CASE(RET) {
+        int return_offset = ret_pop();
+        ip = code + return_offset;
         NEXT();
     }
 

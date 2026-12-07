@@ -9,8 +9,16 @@
 
 using NodeId = uint32_t;
 
+struct FnArg {
+    NodeId initializer;
+    int name_index;
+    std::string type;
+    int runtime_index = -1;
+};
+
 struct Literal {
     int value;
+    bool is_string = false;
 };
 
 struct VarRead {
@@ -63,8 +71,20 @@ struct WhileStmt {
     NodeId code;
 };
 
+struct FnDef {
+    std::vector<FnArg> args;
+    std::string name;
+    std::string return_type;
+    NodeId body;
+};
+
+struct FnCall {
+    std::string name;
+    std::vector<NodeId> args;
+};
+
 struct Node {
-    std::variant<Literal, VarRead, VarDecl, WriteNode, VarChange, iBinOpNode, ReadNode, ScopeBegin, ScopeEnd, IfStmt, WhileStmt> data;
+    std::variant<Literal, VarRead, VarDecl, WriteNode, VarChange, iBinOpNode, ReadNode, ScopeBegin, ScopeEnd, IfStmt, WhileStmt, FnDef, FnCall> data;
 };
 
 struct AST {

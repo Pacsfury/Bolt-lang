@@ -23,6 +23,8 @@ typedef enum {
     OP_PRINT_VAR,
     OP_JMP,
     OP_JZ,
+    OP_CALL,
+    OP_RET,
     OP_COUNT  // keep last: number of opcodes
 } Operations;
 

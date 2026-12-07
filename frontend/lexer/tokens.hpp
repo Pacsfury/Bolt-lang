@@ -1,11 +1,39 @@
 #pragma once
-#include <string_view>
 #include <string>
+#include <string_view>
 #include <vector>
 
 enum class tokens {
-    var, c_int, plus, minus, star, slash, c_str, identifier, equal, eof, c_char, semi,
-    write, constant, read, scope_begin, scope_end, equalequal, notequal, if_stmt, while_stmt, fn_def, r_paren, l_paren, colon, l_str, l_int, l_char
+    var,
+    c_int,
+    plus,
+    minus,
+    star,
+    slash,
+    c_str,
+    identifier,
+    equal,
+    eof,
+    c_char,
+    semi,
+    write,
+    constant,
+    read,
+    scope_begin,
+    scope_end,
+    equalequal,
+    notequal,
+    if_stmt,
+    while_stmt,
+    fn_def,
+    r_paren,
+    l_paren,
+    colon,
+    l_str,
+    l_int,
+    l_char,
+    arrow,
+    comma
 };
 
 struct Token {

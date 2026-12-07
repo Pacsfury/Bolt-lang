@@ -1,0 +1,18 @@
+/*
+    examples/
+        functions.blt
+            -- FUNCTIONS ARE HEREEEE
+*/
+fn welcome() {
+    write "Welcome!";
+}
+
+fn welcome_someone(name: str) {
+    write "Welcome, ";
+    write name;
+}
+
+welcome();
+welcome();
+welcome_someone("Bolt");
+welcome_someone("Gravel");

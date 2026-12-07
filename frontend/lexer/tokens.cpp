@@ -35,6 +35,12 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                 t.type = tokens::plus;
                 break;
             case '-':
+                if (i + 1 < length && src[i + 1] == '>') {
+                    t.type = tokens::arrow;
+                    i += 2;
+                    result.push_back(t);
+                    continue;
+                }
                 t.type = tokens::minus;
                 break;
             case '*':
@@ -94,6 +100,9 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
                 break;
             case '}':
                 t.type = tokens::scope_end;
+                break;
+            case ',':
+                t.type = tokens::comma;
                 break;
             default:
                 is_single_char = false;

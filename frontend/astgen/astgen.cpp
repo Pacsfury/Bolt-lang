@@ -84,9 +84,27 @@ NodeId parse_primary(ParserState& state, AST& ast) {
             return ast.add_node(Node{Literal{static_cast<unsigned char>(current.value[0])}});
         }
         case tokens::c_str: {
-            return ast.add_node(Node{Literal{ast.add_string(current.value)}});
+            return ast.add_node(Node{Literal{ast.add_string(current.value), true}});
         }
         case tokens::identifier: {
+            if (peek_token(state).type == tokens::l_paren) {
+                consume_token(state);
+                FnCall call;
+                call.name = current.value;
+
+                while (peek_token(state).type != tokens::r_paren) {
+                    call.args.push_back(parse_expression(state, ast));
+                    if (peek_token(state).type == tokens::comma) {
+                        consume_token(state);
+                    } else if (peek_token(state).type != tokens::r_paren) {
+                        throwError("Bolt Syntax Error: expected ',' or ')' after a function argument");
+                    }
+                }
+
+                consume_token(state);
+                return ast.add_node(Node{call});
+            }
+
             const int name_index = ast.add_string(current.value);
             int runtime_index = -1;
             if (state.runtime_scopes != nullptr) {
@@ -243,6 +261,102 @@ AST createAST(const std::vector<Token>& tokens) {
                 if_scopes.push_back(IfScope{while_node, scope_depth});
                 break;
             }
+            case tokens::fn_def: {
+                FnDef node{};
+
+                consume_token(state);
+
+                const Token& name_token = peek_token(state);
+                if (name_token.type != tokens::identifier) {
+                    throwError("Bolt Syntax Error: expected function name after declaration");
+                }
+                node.name = std::string(name_token.value);
+
+                consume_token(state);
+
+                if (consume_token(state).type != tokens::l_paren) {
+                    throwError("Bolt Syntax Error: expected '(' after function name");
+                }
+
+                while (peek_token(state).type != tokens::r_paren) {
+                    const Token& arg_name = consume_token(state);
+                    if (arg_name.type != tokens::identifier) {
+                        throwError("Bolt Syntax Error: expected identifier name for function argument");
+                    }
+
+                    if (peek_token(state).type == tokens::colon) {
+                        consume_token(state);
+                    }
+                    const Token& arg_type = consume_token(state);
+
+                    FnArg arg{};
+                    arg.name_index = ast.add_string(std::string(arg_name.value));
+                    switch (arg_type.type) {
+                        case tokens::identifier:
+                            arg.type = std::string(arg_type.value);
+                            break;
+                        case tokens::l_str:
+                            arg.type = "str";
+                            break;
+                        case tokens::l_int:
+                            arg.type = "int";
+                            break;
+                        case tokens::l_char:
+                            arg.type = "char";
+                            break;
+                        default:
+                            throwError("Bolt Syntax Error: expected argument type");
+                    }
+                    node.args.push_back(arg);
+
+                    if (peek_token(state).type == tokens::comma) {
+                        consume_token(state);
+                    } else if (peek_token(state).type != tokens::r_paren) {
+                        throwError("Bolt Syntax Error: expected ',' or ')' after a function argument");
+                    }
+                }
+                consume_token(state);
+
+                if (peek_token(state).type == tokens::arrow) {
+                    consume_token(state);
+                    const Token& return_type = consume_token(state);
+                    switch (return_type.type) {
+                        case tokens::identifier:
+                            node.return_type = std::string(return_type.value);
+                            break;
+                        case tokens::l_str:
+                            node.return_type = "str";
+                            break;
+                        case tokens::l_int:
+                            node.return_type = "int";
+                            break;
+                        case tokens::l_char:
+                            node.return_type = "char";
+                            break;
+                        default:
+                            throwError("Bolt Syntax Error: expected return type after '->'");
+                    }
+                }
+
+                if (peek_token(state).type != tokens::scope_begin) {
+                    throwError("Bolt Syntax Error: expected '{' after function declaration");
+                }
+
+                runtime_scopes.emplace_back();
+                for (FnArg& arg : node.args) {
+                    arg.runtime_index = next_runtime_slot++;
+                    runtime_scopes.back()[ast.strings[arg.name_index]] = arg.runtime_index;
+                    ensure_variable_slot(arg.name_index);
+                    runtime_string_values[arg.name_index] = arg.type == "str" || arg.type == "char";
+                }
+
+                node.body = static_cast<NodeId>(ast.nodes.size() + 1);
+                ast.add_node(Node{node});
+                consume_token(state);
+                ast.add_node(Node{ScopeBegin{}});
+                ++scope_depth;
+                break;
+            }
             case tokens::var:
             case tokens::constant: {
                 const bool is_const = consume_token(state).type == tokens::constant;
@@ -304,13 +418,14 @@ AST createAST(const std::vector<Token>& tokens) {
                     consume_token(state);
                     break;
                 }
+
                 consume_token(state);  // consume '='
 
                 const Token& initializer = peek_token(state);
                 const auto name = ast.string_to_index.find(name_token.value);
                 if (name == ast.string_to_index.end()) {
                     throwError("Bolt Compile Error: Variable '" + std::string(name_token.value) +
-                               "' is used before declaration");
+                            "' is used before declaration");
                 }
                 const int name_index = name->second;
                 int runtime_index = -1;
@@ -357,7 +472,7 @@ AST createAST(const std::vector<Token>& tokens) {
                     const auto name = ast.string_to_index.find(output.value);
                     if (name == ast.string_to_index.end() ||
                         static_cast<size_t>(name->second) >= string_values.size() ||
-                        string_values[name->second] == -1) {
+                        (string_values[name->second] == -1 && !runtime_string_values[name->second])) {
                         throwError("Bolt Compile Error: variable '" + std::string(output.value) +
                                    "' does not contain a string or char");
                     }

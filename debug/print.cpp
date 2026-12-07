@@ -10,7 +10,7 @@
 #include "print.hpp"
 
 std::string_view tokenToString(tokens type) {
-    static constexpr std::array<std::string_view, 28> token_names = {
+    static constexpr std::array<std::string_view, 30> token_names = {
         "var",         // 0
         "c_int",       // 1
         "plus",        // 2
@@ -38,7 +38,9 @@ std::string_view tokenToString(tokens type) {
         "colon",       // 24
         "l_str",       // 25
         "l_int",       // 26
-        "l_char"       // 27
+        "l_char",      // 27
+        "arrow",       // 28
+        "comma"        // 29
     };
 
     auto index = static_cast<size_t>(type);
@@ -80,6 +82,17 @@ void show(const AST& ast) {
             } else {
                 std::cout << ifstmt->else_do << "\n";
             }
+        } else if (auto fn = std::get_if<FnDef>(&n.data)) {
+            std::cout << "  FnDef: [name] " << fn->name << " [body] " << fn->body
+                      << " [args] ";
+            for (size_t i = 0; i < fn->args.size(); ++i) {
+                if (i != 0) {
+                    std::cout << ", ";
+                }
+                const FnArg& arg = fn->args[i];
+                std::cout << ast.strings[arg.name_index] << ": " << arg.type;
+            }
+            std::cout << " [return type] " << fn->return_type << "\n";
         }
     }
     std::cout << "\n";

@@ -294,15 +294,20 @@ while ... {
 
 ### Functions
 
-Function syntax is experimental and may change:
+Currently, Bolt supports functions **if they don't return any value**.
 
 ```bolt
-fn add(a: i32, b: i32) -> i32 {
-    ret a + b;
+fn print(val: str) {
+  write val;
 }
-
-var answer = add(10, 20);
 ```
+
+This isn't supported yet:
+
+```bolt
+fn add(a: int, b: int) -> int {
+  ret a+b;
+}
 
 ## If-else
 
