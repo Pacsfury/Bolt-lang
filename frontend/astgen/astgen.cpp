@@ -138,9 +138,7 @@ NodeId parse_expression(ParserState& state, AST& ast, int minimum_precedence) {
 }
 }  // namespace
 
-NodeId parse_expression(ParserState& state, AST& ast) {
-    return parse_expression(state, ast, 0);
-}
+NodeId parse_expression(ParserState& state, AST& ast) { return parse_expression(state, ast, 0); }
 
 AST createAST(const std::vector<Token>& tokens) {
     AST ast;
@@ -177,8 +175,7 @@ AST createAST(const std::vector<Token>& tokens) {
         } else if (value.type == tokens::identifier) {
             const auto source = ast.string_to_index.find(value.value);
             if (source != ast.string_to_index.end() && source->second >= 0 &&
-                static_cast<size_t>(source->second) < string_values.size() &&
-                string_values[source->second] != -1) {
+                static_cast<size_t>(source->second) < string_values.size() && string_values[source->second] != -1) {
                 string_index = string_values[source->second];
                 is_runtime_string = runtime_string_values[source->second];
             }
@@ -425,7 +422,7 @@ AST createAST(const std::vector<Token>& tokens) {
                 const auto name = ast.string_to_index.find(name_token.value);
                 if (name == ast.string_to_index.end()) {
                     throwError("Bolt Compile Error: Variable '" + std::string(name_token.value) +
-                            "' is used before declaration");
+                               "' is used before declaration");
                 }
                 const int name_index = name->second;
                 int runtime_index = -1;
@@ -495,8 +492,7 @@ AST createAST(const std::vector<Token>& tokens) {
                     node_value = output.value;
                 }
 
-                if (output.type != tokens::identifier ||
-                    !runtime_string_values[output_name_index]) {
+                if (output.type != tokens::identifier || !runtime_string_values[output_name_index]) {
                     WriteNode node{node_value};
                     ast.add_node(Node{node});
                 }

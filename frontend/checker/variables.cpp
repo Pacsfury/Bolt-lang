@@ -1,13 +1,11 @@
 #include <string>
-#include <vector>
 #include <unordered_map>
+#include <vector>
 
 #include "../../debug/errors.hpp"
 #include "variables.hpp"
 
-void enterScope(ScopeTable& scopes) {
-    scopes.emplace_back();
-}
+void enterScope(ScopeTable& scopes) { scopes.emplace_back(); }
 
 void exitScope(ScopeTable& scopes) {
     if (scopes.size() > 1) {

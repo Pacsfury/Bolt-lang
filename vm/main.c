@@ -9,9 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "vector.h"
-#include "executor.h"
 #include "errors.h"
+#include "executor.h"
+#include "vector.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -19,14 +19,9 @@ typedef LARGE_INTEGER TimerPoint;
 
 static LARGE_INTEGER timer_frequency;
 
-static int timer_init(void) {
-    return QueryPerformanceFrequency(&timer_frequency) != 0 &&
-           timer_frequency.QuadPart > 0;
-}
+static int timer_init(void) { return QueryPerformanceFrequency(&timer_frequency) != 0 && timer_frequency.QuadPart > 0; }
 
-static int timer_now(TimerPoint* point) {
-    return QueryPerformanceCounter(point) != 0;
-}
+static int timer_now(TimerPoint* point) { return QueryPerformanceCounter(point) != 0; }
 
 static uint64_t elapsed_nanoseconds(TimerPoint start, TimerPoint end) {
     uint64_t elapsed_ticks = (uint64_t)(end.QuadPart - start.QuadPart);
@@ -34,8 +29,7 @@ static uint64_t elapsed_nanoseconds(TimerPoint start, TimerPoint end) {
     uint64_t elapsed_seconds = elapsed_ticks / frequency;
     uint64_t remaining_ticks = elapsed_ticks % frequency;
 
-    return elapsed_seconds * 1000000000ULL +
-           remaining_ticks * 1000000000ULL / frequency;
+    return elapsed_seconds * 1000000000ULL + remaining_ticks * 1000000000ULL / frequency;
 }
 typedef __int64 BoltFileOffset;
 
@@ -45,13 +39,9 @@ static int seek_file(FILE* file, uint64_t offset) {
     return _fseeki64(file, (__int64)offset, SEEK_SET);
 }
 
-static int seek_file_end(FILE* file) {
-    return _fseeki64(file, 0, SEEK_END);
-}
+static int seek_file_end(FILE* file) { return _fseeki64(file, 0, SEEK_END); }
 
-static BoltFileOffset tell_file(FILE* file) {
-    return _ftelli64(file);
-}
+static BoltFileOffset tell_file(FILE* file) { return _ftelli64(file); }
 
 static FILE* open_self_executable(void) {
     wchar_t path[32768];
@@ -61,8 +51,8 @@ static FILE* open_self_executable(void) {
     return _wfopen(path, L"rb");
 }
 #else
-#include <time.h>
 #include <sys/types.h>
+#include <time.h>
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
 #else
@@ -70,13 +60,9 @@ static FILE* open_self_executable(void) {
 #endif
 typedef struct timespec TimerPoint;
 
-static int timer_init(void) {
-    return 1;
-}
+static int timer_init(void) { return 1; }
 
-static int timer_now(TimerPoint* point) {
-    return clock_gettime(CLOCK_MONOTONIC, point) == 0;
-}
+static int timer_now(TimerPoint* point) { return clock_gettime(CLOCK_MONOTONIC, point) == 0; }
 
 static uint64_t elapsed_nanoseconds(TimerPoint start, TimerPoint end) {
     int64_t seconds = (int64_t)(end.tv_sec - start.tv_sec);
@@ -91,13 +77,9 @@ static int seek_file(FILE* file, uint64_t offset) {
     return fseeko(file, (off_t)offset, SEEK_SET);
 }
 
-static int seek_file_end(FILE* file) {
-    return fseeko(file, 0, SEEK_END);
-}
+static int seek_file_end(FILE* file) { return fseeko(file, 0, SEEK_END); }
 
-static BoltFileOffset tell_file(FILE* file) {
-    return ftello(file);
-}
+static BoltFileOffset tell_file(FILE* file) { return ftello(file); }
 
 static FILE* open_self_executable(void) {
 #if defined(__APPLE__)
@@ -110,9 +92,7 @@ static FILE* open_self_executable(void) {
     if (!path)
         return NULL;
 
-    FILE* file = _NSGetExecutablePath(path, &path_size) == 0
-                     ? fopen(path, "rb")
-                     : NULL;
+    FILE* file = _NSGetExecutablePath(path, &path_size) == 0 ? fopen(path, "rb") : NULL;
     free(path);
     return file;
 #else
@@ -127,21 +107,19 @@ static FILE* open_self_executable(void) {
 #endif
 
 void report_timer_error(const char* operation) {
-    char buffer[256]; 
-    
+    char buffer[256];
+
     snprintf(buffer, sizeof(buffer), "BVM Timer Error: Failed operation '%s'.", operation);
     throwError(buffer);
 }
 
 static uint64_t read_u64_le(const uint8_t* bytes) {
     uint64_t value = 0;
-    for (unsigned int i = 0; i < 8; ++i)
-        value |= (uint64_t)bytes[i] << (i * 8);
+    for (unsigned int i = 0; i < 8; ++i) value |= (uint64_t)bytes[i] << (i * 8);
     return value;
 }
 
-static int load_embedded_package(uint8_t** bytecode, size_t* bytecode_size,
-                                 uint8_t** cpool, size_t* cpool_size) {
+static int load_embedded_package(uint8_t** bytecode, size_t* bytecode_size, uint8_t** cpool, size_t* cpool_size) {
     static const uint8_t magic[8] = {'B', 'O', 'L', 'T', 'P', 'K', 'G', '1'};
     uint8_t footer[40];
     FILE* file = open_self_executable();
@@ -167,8 +145,7 @@ static int load_embedded_package(uint8_t** bytecode, size_t* bytecode_size,
     }
 
     uint64_t footer_offset = (uint64_t)file_size - sizeof(footer);
-    if (seek_file(file, footer_offset) != 0 ||
-        fread(footer, 1, sizeof(footer), file) != sizeof(footer)) {
+    if (seek_file(file, footer_offset) != 0 || fread(footer, 1, sizeof(footer), file) != sizeof(footer)) {
         fclose(file);
         throwError("BVM File Error: couldn't read executable footer");
         return -1;
@@ -182,12 +159,10 @@ static int load_embedded_package(uint8_t** bytecode, size_t* bytecode_size,
     uint64_t embedded_cpool_size = read_u64_le(footer + 16);
     uint64_t embedded_bytecode_offset = read_u64_le(footer + 24);
     uint64_t embedded_bytecode_size = read_u64_le(footer + 32);
-    if (embedded_cpool_offset > footer_offset ||
-        embedded_cpool_size > footer_offset - embedded_cpool_offset ||
+    if (embedded_cpool_offset > footer_offset || embedded_cpool_size > footer_offset - embedded_cpool_offset ||
         embedded_cpool_offset + embedded_cpool_size != embedded_bytecode_offset ||
         embedded_bytecode_offset > footer_offset ||
-        embedded_bytecode_size != footer_offset - embedded_bytecode_offset ||
-        embedded_cpool_size > SIZE_MAX - 1 ||
+        embedded_bytecode_size != footer_offset - embedded_bytecode_offset || embedded_cpool_size > SIZE_MAX - 1 ||
         embedded_bytecode_size == 0 || embedded_bytecode_size > SIZE_MAX) {
         fclose(file);
         throwError("BVM Package Error: invalid embedded data offsets");
@@ -270,9 +245,7 @@ int main(void) {
         fclose(file);
     }
 
-    int cpool_status = package_status > 0
-                           ? cpool_init(cpool, cpool_size)
-                           : cpool_load_file("BVM-CPOOL");
+    int cpool_status = package_status > 0 ? cpool_init(cpool, cpool_size) : cpool_load_file("BVM-CPOOL");
     if (cpool_status != 0) {
         free(bytecode);
         free(cpool);
@@ -328,8 +301,7 @@ int main(void) {
     uint64_t elapsed = elapsed_nanoseconds(start, end);
 
     printf("\nVM Execution time: %" PRIu64 " nanoseconds.\n", elapsed);
-    printf("Or: %" PRIu64 ".%04" PRIu64 " ms.\n",
-           elapsed / 1000000, (elapsed % 1000000) / 100);
+    printf("Or: %" PRIu64 ".%04" PRIu64 " ms.\n", elapsed / 1000000, (elapsed % 1000000) / 100);
 
     free_stack(&stack);
     free(bytecode);

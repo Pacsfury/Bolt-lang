@@ -6,9 +6,9 @@
 #include <string.h>
 
 #include "../common/bytecode.h"
-#include "vector.h"
-#include "executor.h"
 #include "calls.h"
+#include "executor.h"
+#include "vector.h"
 
 typedef char compile_time_assert_opcodes[(OP_COUNT <= 256) ? 1 : -1];
 
@@ -68,8 +68,7 @@ static int cpool_store_n(const char* value, size_t length) {
 
 static int cpool_append_n(const char* value, size_t length) {
     for (size_t i = 1; i <= cpool_count; ++i) {
-        if (cpool_entries[i] && strlen(cpool_entries[i]) == length &&
-            memcmp(cpool_entries[i], value, length) == 0)
+        if (cpool_entries[i] && strlen(cpool_entries[i]) == length && memcmp(cpool_entries[i], value, length) == 0)
             return (int)i;
     }
     return cpool_store_n(value, length);
@@ -101,8 +100,7 @@ const char* cpool_read(int idx) {
 }
 
 void cpool_destroy(void) {
-    for (size_t i = 1; i <= cpool_count; ++i)
-        free(cpool_entries[i]);
+    for (size_t i = 1; i <= cpool_count; ++i) free(cpool_entries[i]);
     free(cpool_entries);
     cpool_entries = NULL;
     cpool_count = 0;
@@ -119,8 +117,7 @@ int cpool_init(const uint8_t* data, size_t size) {
     size_t start = 0;
     while (start < size) {
         size_t end = start;
-        while (end < size && data[end] != '\n')
-            ++end;
+        while (end < size && data[end] != '\n') ++end;
         size_t length = end - start;
         if (length > 0 && data[start + length - 1] == '\r')
             --length;
@@ -192,11 +189,13 @@ void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
     // Every slot defaults to the error handler; real opcodes override it.
     static const void* const dispatch[256] = {
         [0 ... 255] = &&L_BAD,  // GNU range initializer
-        [OP_PUSH] = &&L_PUSH,  [OP_POP] = &&L_POP, [OP_ADD] = &&L_ADD,   [OP_SUB] = &&L_SUB,
-        [OP_MUL] = &&L_MUL,    [OP_DIV] = &&L_DIV, [OP_HALT] = &&L_HALT, [OP_STORE] = &&L_STORE, [OP_LOAD] = &&L_LOAD,
-        [OP_DEL] = &&L_DEL, [OP_PRINT] = &&L_PRINT, [OP_EQU] = &&L_EQU, [OP_READ] = &&L_READ,
-        [OP_NEQ] = &&L_NEQ, [OP_PRINT_VAR] = &&L_PRINT_VAR, [OP_JMP] = &&L_JMP, [OP_JZ] = &&L_JZ, [OP_CALL] = &&L_CALL, [OP_RET] = &&L_RET
-    };
+        [OP_PUSH] = &&L_PUSH,  [OP_POP] = &&L_POP,     [OP_ADD] = &&L_ADD,
+        [OP_SUB] = &&L_SUB,    [OP_MUL] = &&L_MUL,     [OP_DIV] = &&L_DIV,
+        [OP_HALT] = &&L_HALT,  [OP_STORE] = &&L_STORE, [OP_LOAD] = &&L_LOAD,
+        [OP_DEL] = &&L_DEL,    [OP_PRINT] = &&L_PRINT, [OP_EQU] = &&L_EQU,
+        [OP_READ] = &&L_READ,  [OP_NEQ] = &&L_NEQ,     [OP_PRINT_VAR] = &&L_PRINT_VAR,
+        [OP_JMP] = &&L_JMP,    [OP_JZ] = &&L_JZ,       [OP_CALL] = &&L_CALL,
+        [OP_RET] = &&L_RET};
 #define NEXT() goto* dispatch[*ip++]
 #define CASE(name) L_##name:
     NEXT();
@@ -303,7 +302,6 @@ void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
         NEXT();
     }
 
-
     CASE(DEL) {
         assert(!stack_empty(&dataStack));
         --dataStack.sp;
@@ -335,23 +333,27 @@ void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
 
     CASE(READ) {
         char buf[1024];
-        char *line = buf;
+        char* line = buf;
         size_t cap = sizeof(buf), len = 0;
         int idx = 0;
 
         while (fgets(line + len, cap - len, stdin)) {
             len += strlen(line + len);
-            if (len > 0 && line[len - 1] == '\n') break;
-            char *tmp = realloc(line == buf ? NULL : line, cap *= 2);
-            if (!tmp) break;
-            if (line == buf) memcpy(tmp, buf, len + 1);
+            if (len > 0 && line[len - 1] == '\n')
+                break;
+            char* tmp = realloc(line == buf ? NULL : line, cap *= 2);
+            if (!tmp)
+                break;
+            if (line == buf)
+                memcpy(tmp, buf, len + 1);
             line = tmp;
         }
         if (len > 0) {
             line[strcspn(line, "\r\n")] = '\0';
             idx = cpool_append(line);
         }
-        if (line != buf) free(line);
+        if (line != buf)
+            free(line);
         if (UNLIKELY(sp == limit)) {
             s->sp = sp;
             expand_stack(s);

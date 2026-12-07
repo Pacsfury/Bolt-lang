@@ -1,8 +1,8 @@
 #include <string>
 
+#include "packager/packager.hpp"
 #include "runner/arguments.hpp"
 #include "runner/runmodes.hpp"
-#include "packager/packager.hpp"
 
 int main(int argc, char* argv[]) {
     ArgsContext args({argc, argv});
@@ -29,11 +29,16 @@ int main(int argc, char* argv[]) {
     }
 
     if (args.hasArg("package")) {
-        #ifdef _WIN32
-            create_package_executable(std::string(args.getArg("-C").value_or("BVM-CPOOL")), std::string(args.getArg("-B").value_or("main.bvm")), std::string(args.getArg("-vm").value_or("vm/bvm.exe")), std::string(args.getArg("-o").value_or("program.exe")));
-        #else
-            create_package_executable(std::string(args.getArg("-C").value_or("BVM-CPOOL")), std::string(args.getArg("-B").value_or("main.bvm")), std::string(args.getArg("-vm").value_or("vm/bvm")), std::string(args.getArg("-o").value_or("program")));
-        #endif
+#ifdef _WIN32
+        create_package_executable(std::string(args.getArg("-C").value_or("BVM-CPOOL")),
+                                  std::string(args.getArg("-B").value_or("main.bvm")),
+                                  std::string(args.getArg("-vm").value_or("vm/bvm.exe")),
+                                  std::string(args.getArg("-o").value_or("program.exe")));
+#else
+        create_package_executable(
+            std::string(args.getArg("-C").value_or("BVM-CPOOL")), std::string(args.getArg("-B").value_or("main.bvm")),
+            std::string(args.getArg("-vm").value_or("vm/bvm")), std::string(args.getArg("-o").value_or("program")));
+#endif
     }
 
     return 0;

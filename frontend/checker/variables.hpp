@@ -1,8 +1,8 @@
 #pragma once
 #include <cstdint>
 #include <string>
-#include <vector>
 #include <unordered_map>
+#include <vector>
 
 enum class VarState : uint8_t { Undeclared, Mutable, Constant };
 

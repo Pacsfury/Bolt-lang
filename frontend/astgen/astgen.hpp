@@ -84,7 +84,9 @@ struct FnCall {
 };
 
 struct Node {
-    std::variant<Literal, VarRead, VarDecl, WriteNode, VarChange, iBinOpNode, ReadNode, ScopeBegin, ScopeEnd, IfStmt, WhileStmt, FnDef, FnCall> data;
+    std::variant<Literal, VarRead, VarDecl, WriteNode, VarChange, iBinOpNode, ReadNode, ScopeBegin, ScopeEnd, IfStmt,
+                 WhileStmt, FnDef, FnCall>
+        data;
 };
 
 struct AST {

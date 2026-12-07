@@ -6,10 +6,10 @@
 #include <variant>
 #include <vector>
 
-#include "../../frontend/astgen/astgen.hpp"
 #include "../../common/bytecode.h"
-#include "codegen.hpp"
 #include "../../debug/errors.hpp"
+#include "../../frontend/astgen/astgen.hpp"
+#include "codegen.hpp"
 
 namespace {
 void emit_u8(std::vector<uint8_t>& out, uint8_t v) { out.push_back(v); }
@@ -28,9 +28,7 @@ void patch_u32(std::vector<uint8_t>& out, size_t offset, uint32_t value) {
     out[offset + 3] = value & 0xFF;
 }
 
-uint32_t code_offset(const std::vector<uint8_t>& bytecode) {
-    return static_cast<uint32_t>(bytecode.size() - 4);
-}
+uint32_t code_offset(const std::vector<uint8_t>& bytecode) { return static_cast<uint32_t>(bytecode.size() - 4); }
 
 struct IfPatch {
     size_t then_end;
@@ -141,13 +139,16 @@ std::pair<std::vector<uint8_t>, std::vector<uint8_t>> generateBytecode(const AST
                     }
                 } else if constexpr (std::is_same_v<T, VarDecl>) {
                     emit_u8(bytecode, OP_STORE);
-                    emit_u32(bytecode, static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.name_index));
+                    emit_u32(bytecode,
+                             static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.name_index));
                 } else if constexpr (std::is_same_v<T, VarChange>) {
                     emit_u8(bytecode, OP_STORE);
-                    emit_u32(bytecode, static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.name_index));
+                    emit_u32(bytecode,
+                             static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.name_index));
                 } else if constexpr (std::is_same_v<T, VarRead>) {
                     emit_u8(bytecode, OP_LOAD);
-                    emit_u32(bytecode, static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.name_index));
+                    emit_u32(bytecode,
+                             static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.name_index));
                 } else if constexpr (std::is_same_v<T, Literal>) {
                     uint32_t literal = static_cast<uint32_t>(value.value);
                     if (value.is_string) {
@@ -158,7 +159,8 @@ std::pair<std::vector<uint8_t>, std::vector<uint8_t>> generateBytecode(const AST
                 } else if constexpr (std::is_same_v<T, WriteNode>) {
                     if (value.variable_index >= 0) {
                         emit_u8(bytecode, OP_LOAD);
-                        emit_u32(bytecode, static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.variable_index));
+                        emit_u32(bytecode, static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index
+                                                                                          : value.variable_index));
                         emit_u8(bytecode, OP_PRINT_VAR);
                     } else {
                         const uint32_t string_index = add_cpool_string(value.str);
@@ -167,19 +169,32 @@ std::pair<std::vector<uint8_t>, std::vector<uint8_t>> generateBytecode(const AST
                     }
                 } else if constexpr (std::is_same_v<T, iBinOpNode>) {
                     uint8_t operation = OP_ADD;
-                    switch(value.op) {
-                        case '+': operation = OP_ADD; break;
-                        case '-': operation = OP_SUB; break;
-                        case '*': operation = OP_MUL; break;
-                        case '/': operation = OP_DIV; break;
-                        case '=': operation = OP_EQU; break;
-                        case '!': operation = OP_NEQ; break;
+                    switch (value.op) {
+                        case '+':
+                            operation = OP_ADD;
+                            break;
+                        case '-':
+                            operation = OP_SUB;
+                            break;
+                        case '*':
+                            operation = OP_MUL;
+                            break;
+                        case '/':
+                            operation = OP_DIV;
+                            break;
+                        case '=':
+                            operation = OP_EQU;
+                            break;
+                        case '!':
+                            operation = OP_NEQ;
+                            break;
                     }
                     emit_u8(bytecode, operation);
                 } else if constexpr (std::is_same_v<T, ReadNode>) {
                     emit_u8(bytecode, OP_READ);
                     emit_u8(bytecode, OP_STORE);
-                    emit_u32(bytecode, static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.var_idx));
+                    emit_u32(bytecode,
+                             static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index : value.var_idx));
                 } else if constexpr (std::is_same_v<T, IfStmt>) {
                     emit_u8(bytecode, OP_JZ);
                     const size_t condition_target = bytecode.size();
@@ -206,8 +221,8 @@ std::pair<std::vector<uint8_t>, std::vector<uint8_t>> generateBytecode(const AST
 
                     for (auto arg = value.args.rbegin(); arg != value.args.rend(); ++arg) {
                         emit_u8(bytecode, OP_STORE);
-                        emit_u32(bytecode, static_cast<uint32_t>(
-                            arg->runtime_index >= 0 ? arg->runtime_index : arg->name_index));
+                        emit_u32(bytecode,
+                                 static_cast<uint32_t>(arg->runtime_index >= 0 ? arg->runtime_index : arg->name_index));
                     }
                 } else if constexpr (std::is_same_v<T, FnCall>) {
                     const auto function = functions.find(value.name);
@@ -215,14 +230,14 @@ std::pair<std::vector<uint8_t>, std::vector<uint8_t>> generateBytecode(const AST
                         throwError("Bolt Compile Error: Function '" + value.name + "' is not defined");
                     }
                     if (value.args.size() != function->second->args.size()) {
-                        throwError("Bolt Compile Error: Function '" + value.name + "' called with wrong number of arguments");
+                        throwError("Bolt Compile Error: Function '" + value.name +
+                                   "' called with wrong number of arguments");
                     }
 
                     emit_u8(bytecode, OP_CALL);
                     call_patches.push_back(CallPatch{bytecode.size(), value.name});
                     emit_u32(bytecode, 0);
                 }
-
             },
             node.data);
     }

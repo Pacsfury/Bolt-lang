@@ -2,8 +2,8 @@
 #include <variant>
 #include <vector>
 
-#include "../astgen/astgen.hpp"
 #include "../../debug/errors.hpp"
+#include "../astgen/astgen.hpp"
 #include "structure.hpp"
 #include "variables.hpp"
 

@@ -32,7 +32,8 @@ void normalRun(std::string file, std::string out) {
         throwError("Bolt File Error: Couldn't open file '" + out + "'");
     }
 
-    output.write(reinterpret_cast<const char*>(bytecode.first.data()), static_cast<std::streamsize>(bytecode.first.size()));
+    output.write(reinterpret_cast<const char*>(bytecode.first.data()),
+                 static_cast<std::streamsize>(bytecode.first.size()));
     output.close();
 
     std::ofstream constpool("BVM-CPOOL", std::ios::binary);
@@ -40,7 +41,8 @@ void normalRun(std::string file, std::string out) {
         throwError("Bolt File Error: Couldn't open file 'BVM-CPOOL'");
     }
 
-    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()), static_cast<std::streamsize>(bytecode.second.size()));
+    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()),
+                    static_cast<std::streamsize>(bytecode.second.size()));
     constpool.close();
 }
 
@@ -68,7 +70,8 @@ void debugRun(std::string file, std::string out) {
         throwError("Bolt File Error: Couldn't open file '" + out + "'");
     }
 
-    output.write(reinterpret_cast<const char*>(bytecode.first.data()), static_cast<std::streamsize>(bytecode.first.size()));
+    output.write(reinterpret_cast<const char*>(bytecode.first.data()),
+                 static_cast<std::streamsize>(bytecode.first.size()));
     output.close();
 
     std::ofstream constpool("BVM-CPOOL", std::ios::binary);
@@ -76,7 +79,8 @@ void debugRun(std::string file, std::string out) {
         throwError("Bolt File Error: Couldn't open file 'BVM-CPOOL'");
     }
 
-    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()), static_cast<std::streamsize>(bytecode.second.size()));
+    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()),
+                    static_cast<std::streamsize>(bytecode.second.size()));
     constpool.close();
 }
 
@@ -125,7 +129,8 @@ void timeRun(std::string file, std::string out) {
         throwError("Bolt File Error: Couldn't open file '" + out + "'");
     }
 
-    output.write(reinterpret_cast<const char*>(bytecode.first.data()), static_cast<std::streamsize>(bytecode.first.size()));
+    output.write(reinterpret_cast<const char*>(bytecode.first.data()),
+                 static_cast<std::streamsize>(bytecode.first.size()));
     output.close();
 
     std::ofstream constpool("BVM-CPOOL", std::ios::binary);
@@ -133,7 +138,8 @@ void timeRun(std::string file, std::string out) {
         throwError("Bolt File Error: Couldn't open file 'BVM-CPOOL'");
     }
 
-    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()), static_cast<std::streamsize>(bytecode.second.size()));
+    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()),
+                    static_cast<std::streamsize>(bytecode.second.size()));
     constpool.close();
 }
 
@@ -147,7 +153,8 @@ void run(std::string code, std::string out) {
         throwError("Bolt File Error: Couldn't open file '" + out + "'");
     }
 
-    output.write(reinterpret_cast<const char*>(bytecode.first.data()), static_cast<std::streamsize>(bytecode.first.size()));
+    output.write(reinterpret_cast<const char*>(bytecode.first.data()),
+                 static_cast<std::streamsize>(bytecode.first.size()));
     output.close();
 
     std::ofstream constpool("BVM-CPOOL", std::ios::binary);
@@ -155,7 +162,8 @@ void run(std::string code, std::string out) {
         throwError("Bolt File Error: Couldn't open file 'BVM-CPOOL'");
     }
 
-    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()), static_cast<std::streamsize>(bytecode.second.size()));
+    constpool.write(reinterpret_cast<const char*>(bytecode.second.data()),
+                    static_cast<std::streamsize>(bytecode.second.size()));
     constpool.close();
 }
 
@@ -170,6 +178,6 @@ void checkRun(std::string file) {
     std::ostringstream buffer;
     buffer << input.rdbuf();
     std::string content = buffer.str();
-    
+
     checkAST(createAST(tokenize(content, file)));
 }
