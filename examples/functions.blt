@@ -1,7 +1,7 @@
 /*
     examples/
         functions.blt
-            -- FUNCTIONS ARE HEREEEE
+            -- Some basic function definitions and calls
 */
 fn welcome() {
     write "Welcome!";
