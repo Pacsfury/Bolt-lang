@@ -23,6 +23,7 @@ and compiling source into bytecode for the Bolt Virtual Machine (BVM).
 - While
 - Import
 - Basic type annotation and inference
+- Functions (no return)
 
 ## Requirements
 
