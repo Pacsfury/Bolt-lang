@@ -12,4 +12,4 @@ currently being supported with security updates.
 ## Reporting a Vulnerability
 
 Go to:
-`issues > new issue > private reporting`
+`issues > new issue > report a security vulnerability`
