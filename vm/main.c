@@ -296,7 +296,7 @@ int main(void) {
         return 1;
     }
 
-    int result = peek(&stack);
+    int result = stack_empty(&stack) ? 0 : peek(&stack);
 
     uint64_t elapsed = elapsed_nanoseconds(start, end);
 

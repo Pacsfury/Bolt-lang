@@ -33,7 +33,8 @@ enum class tokens {
     l_int,
     l_char,
     arrow,
-    comma
+    comma,
+    ret
 };
 
 struct Token {

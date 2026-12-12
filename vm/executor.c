@@ -175,7 +175,7 @@ int cpool_load_file(const char* path) {
     return status;
 }
 
-void execute(DynamicStack* restrict s, const uint8_t* restrict code) {
+void execute(DynamicStack* s, const uint8_t* code) {
     const uint8_t* ip = code;
     DynamicStack dataStack;
     init_stack(&dataStack, 16);

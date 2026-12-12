@@ -18,7 +18,7 @@ void checkAST(const AST& ast) {
         }
         const auto& data = ast.nodes[id].data;
         return std::holds_alternative<Literal>(data) || std::holds_alternative<VarRead>(data) ||
-               std::holds_alternative<iBinOpNode>(data);
+               std::holds_alternative<iBinOpNode>(data) || std::holds_alternative<FnCall>(data);
     };
 
     for (size_t index = 0; index < ast.nodes.size(); ++index) {

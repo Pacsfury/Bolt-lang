@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "vector.h"
+
 int cpool_init(const uint8_t* data, size_t size);
 int cpool_load_file(const char* path);
 void cpool_destroy(void);
@@ -21,4 +23,4 @@ static inline int32_t read_int(const uint8_t** ip) {
     return -1 - (int32_t)(UINT32_MAX - value);
 }
 
-void execute(DynamicStack* restrict s, const uint8_t* restrict code);
+void execute(DynamicStack* s, const uint8_t* code);

@@ -444,58 +444,25 @@ AST createAST(const std::vector<Token>& tokens) {
 
                 break;
             }
+            case tokens::ret: {
+                consume_token(state);  // consume 'ret'
+                const NodeId expression = parse_expression(state, ast);
+                ast.add_node(Node{ReturnNode{expression}});
+
+                if (peek_token(state).type != tokens::semi) {
+                    throwError("Bolt Syntax Error: expected ';' after return expression");
+                }
+                consume_token(state);  // consume ';'
+                break;
+            }
             case tokens::write: {
                 consume_token(state);  // consume 'write'
-                if (peek_token(state).type != tokens::c_str && peek_token(state).type != tokens::c_char &&
-                    peek_token(state).type != tokens::identifier) {
-                    throwError("Bolt Syntax Error: expected string, char or variable name after 'write'");
-                }
-                const Token& output = consume_token(state);
-                std::string node_value;
-                int output_name_index = -1;
-
-                if (output.type == tokens::identifier) {
-                    bool is_in_scope = false;
-                    for (auto it = runtime_scopes.rbegin(); it != runtime_scopes.rend(); ++it) {
-                        if (it->find(std::string(output.value)) != it->end()) {
-                            is_in_scope = true;
-                            break;
-                        }
-                    }
-                    if (!is_in_scope) {
-                        throwError("Bolt Compile Error: Variable '" + std::string(output.value) +
-                                   "' is used before declaration");
-                    }
-                    const auto name = ast.string_to_index.find(output.value);
-                    if (name == ast.string_to_index.end() ||
-                        static_cast<size_t>(name->second) >= string_values.size() ||
-                        (string_values[name->second] == -1 && !runtime_string_values[name->second])) {
-                        throwError("Bolt Compile Error: variable '" + std::string(output.value) +
-                                   "' does not contain a string or char");
-                    }
-                    output_name_index = name->second;
-                    if (runtime_string_values[name->second]) {
-                        int runtime_index = -1;
-                        for (auto it = runtime_scopes.rbegin(); it != runtime_scopes.rend(); ++it) {
-                            const auto found = it->find(std::string(output.value));
-                            if (found != it->end()) {
-                                runtime_index = found->second;
-                                break;
-                            }
-                        }
-                        WriteNode node{"", name->second, runtime_index};
-                        ast.add_node(Node{node});
-                    } else {
-                        node_value = ast.strings[string_values[name->second]];
-                    }
-                } else {
-                    node_value = output.value;
+                if (peek_token(state).type == tokens::semi) {
+                    throwError("Bolt Syntax Error: expected expression after 'write'");
                 }
 
-                if (output.type != tokens::identifier || !runtime_string_values[output_name_index]) {
-                    WriteNode node{node_value};
-                    ast.add_node(Node{node});
-                }
+                const NodeId expression = parse_expression(state, ast);
+                ast.add_node(Node{WriteNode{"", -1, -1, expression}});
 
                 if (peek_token(state).type != tokens::semi) {
                     throwError("Bolt Syntax Error: expected ';' after statement");

@@ -144,6 +144,8 @@ std::vector<Token> tokenize_impl(const std::string& src, const std::filesystem::
 
             if (view == "var") {
                 t.type = tokens::var;
+            } else if (view == "ret") {
+                t.type = tokens::ret;
             } else if (view == "write") {
                 t.type = tokens::write;
             } else if (view == "read") {

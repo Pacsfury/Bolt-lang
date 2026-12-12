@@ -16,3 +16,11 @@ welcome();
 welcome();
 welcome_someone("Bolt");
 welcome_someone("Gravel");
+
+fn sum(a: int, b: int) -> int {
+    ret a+b;
+}
+
+if sum(1, 4) == 5 {
+    write "1 + 4 = 5";
+}

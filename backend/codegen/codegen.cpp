@@ -156,11 +156,10 @@ std::pair<std::vector<uint8_t>, std::vector<uint8_t>> generateBytecode(const AST
                     }
                     emit_u8(bytecode, OP_PUSH);
                     emit_u32(bytecode, literal);
+                } else if constexpr (std::is_same_v<T, ReturnNode>) {
+                    emit_u8(bytecode, OP_RET);
                 } else if constexpr (std::is_same_v<T, WriteNode>) {
-                    if (value.variable_index >= 0) {
-                        emit_u8(bytecode, OP_LOAD);
-                        emit_u32(bytecode, static_cast<uint32_t>(value.runtime_index >= 0 ? value.runtime_index
-                                                                                          : value.variable_index));
+                    if (value.expression != static_cast<NodeId>(-1)) {
                         emit_u8(bytecode, OP_PRINT_VAR);
                     } else {
                         const uint32_t string_index = add_cpool_string(value.str);

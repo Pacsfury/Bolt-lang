@@ -295,7 +295,7 @@ while ... {
 
 ### Functions
 
-Currently, Bolt supports functions **if they don't return any value**.
+Currently, Bolt supports basic functions:
 
 ```bolt
 fn print(val: str) {
@@ -303,12 +303,12 @@ fn print(val: str) {
 }
 ```
 
-This isn't supported yet:
 
 ```bolt
 fn add(a: int, b: int) -> int {
   ret a+b;
 }
+```
 
 ## If-else
 
@@ -345,6 +345,7 @@ Example programs are in [`examples/`](examples/):
 - [`examples/questions.blt`](examples/questions.blt) - io and variables
 - [`examples/while.blt`](examples/while.blt) - while loops
 - [`examples/import`](examples/import) - how does import work?
+- [`examples/functions.blt`](examples/functions.blt) - functions
 
 More examples as new features keep coming.
 

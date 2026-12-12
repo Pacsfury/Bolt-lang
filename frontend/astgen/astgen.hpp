@@ -44,6 +44,7 @@ struct WriteNode {
     std::string str;
     int variable_index = -1;
     int runtime_index = -1;
+    NodeId expression = static_cast<NodeId>(-1);
 };
 
 struct iBinOpNode {
@@ -83,9 +84,13 @@ struct FnCall {
     std::vector<NodeId> args;
 };
 
+struct ReturnNode {
+    NodeId expression;
+};
+
 struct Node {
     std::variant<Literal, VarRead, VarDecl, WriteNode, VarChange, iBinOpNode, ReadNode, ScopeBegin, ScopeEnd, IfStmt,
-                 WhileStmt, FnDef, FnCall>
+                 WhileStmt, FnDef, FnCall, ReturnNode>
         data;
 };
 
