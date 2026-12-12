@@ -322,6 +322,17 @@ if cond {
 
 Bolt currently supports scopes.
 
+## Match case
+
+```bolt
+match a {
+  b => c;
+  d => {
+    ---
+  }
+}
+```
+
 ## Examples
 
 Example programs are in [`examples/`](examples/):
