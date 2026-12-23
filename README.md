@@ -29,11 +29,11 @@ and compiling source into bytecode for the Bolt Virtual Machine (BVM).
 
 | Status | Features |
 | --- | --- |
-| Supported | Variables, constants, input/output, arithmetic, equality, scopes, functions, imports, while loops, and if-else |
-| Experimental | Function return values, type annotations, packaging, and debug/timing modes |
-| Not implemented | Enforced type checking and match-case syntax |
+| Supported | Variables, constants, input/output, arithmetic, equality, scopes, functions, imports, while loops, and if-else, packaging, debug, direct and time modes, functions return, type annotations |
+| Experimental | Function return values and type annotations enforcement |
+| Not implemented | Enforced type checking and match-case |
 
-> Bolt is experimental; syntax and command-line behavior may change.
+> Bolt is experimental; syntax and command-line behavior may change
 
 ## Requirements
 
@@ -352,7 +352,12 @@ Bolt currently supports scopes.
 
 ## Match case
 
-Match-case syntax is not implemented yet.
+```bolt
+match A {
+    case B => C;
+    case D => {}
+}
+```
 
 ## Examples
 
