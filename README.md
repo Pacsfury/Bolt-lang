@@ -19,11 +19,21 @@ and compiling source into bytecode for the Bolt Virtual Machine (BVM).
 - Integer and arithmetic expressions
 - Debug and timing build modes
 - Standalone executables containing the VM and compiled program
-- If-else
-- While
-- Import
-- Basic type annotation and inference
-- Functions (args and return)
+- `if` / `else` control flow
+- `while` loops
+- Compile-time imports
+- Basic type annotations
+- Functions with arguments and return values
+
+## Current Status
+
+| Status | Features |
+| --- | --- |
+| Supported | Variables, constants, input/output, arithmetic, equality, scopes, functions, imports, while loops, and if-else |
+| Experimental | Function return values, type annotations, packaging, and debug/timing modes |
+| Not implemented | Enforced type checking and match-case syntax |
+
+> Bolt is experimental; syntax and command-line behavior may change.
 
 ## Requirements
 
@@ -95,14 +105,25 @@ Compile it with Bolt:
 bolt build main.blt -o main.bvm
 ```
 
-The build command creates two files:
+The build command creates two files in the working directory:
 
 - `main.bvm` - the compiled bytecode
 - `BVM-CPOOL` - the constant pool used for strings and other constants
 
-Keep `main.bvm` and `BVM-CPOOL` in the same working directory, then run:
+Keep `main.bvm` and `BVM-CPOOL` in the same directory, then run:
 
 ```bash
+bvm
+```
+
+BVM currently loads `main.bvm` and `BVM-CPOOL` automatically. Custom bytecode
+output paths are supported by the compiler, but the VM does not yet accept a
+bytecode filename as a command-line argument.
+
+You can also build and run an existing example:
+
+```bash
+bolt build examples/io.blt -o main.bvm
 bvm
 ```
 
@@ -246,7 +267,7 @@ var initial: char = 'B';
 Annotations are accepted but do not yet enforce that the initializer has the
 annotated type. Declarations without an annotation are still supported.
 
-> **THE CHECKER DOES NOT CHECK THE TYPES YET**
+> **The checker does not validate types yet.**
 
 ### Input
 
@@ -288,10 +309,14 @@ Bolt currently supports `+`, `-`, `*`, and `/`, and `==`, `!=`.
 ### While
 
 ```bolt
-while ... {
-  ---
+var index = 0;
+while index != 3 {
+    write "Bolt";
+    index = index + 1;
 }
 ```
+
+`while` repeats its body while the condition is true.
 
 ### Functions
 
@@ -306,17 +331,20 @@ fn print(val: str) {
 
 ```bolt
 fn add(a: int, b: int) -> int {
-  ret a+b;
+  ret a + b;
 }
+
+write add(10, 20);
 ```
 
 ## If-else
 
 ```bolt
-if cond {
-  ---
+var age = "18";
+if age == "18" {
+    write "You are 18";
 } else {
-  ---
+    write "You are not 18";
 }
 ```
 
@@ -324,14 +352,7 @@ Bolt currently supports scopes.
 
 ## Match case
 
-```bolt
-match a {
-  b => c;
-  d => {
-    ---
-  }
-}
-```
+Match-case syntax is not implemented yet.
 
 ## Examples
 
@@ -351,7 +372,7 @@ More examples as new features keep coming.
 
 ## Benchmarks
 
-See [`BENCH.md`](BENCH.md) for compilation and VM benchmark results.
+See [`benchs/`](benchs/) for benchmark notes and results.
 
 ## Project Structure
 
@@ -365,6 +386,15 @@ See [`BENCH.md`](BENCH.md) for compilation and VM benchmark results.
 | `debug/` | Debug and diagnostic output |
 | `common/` | Shared bytecode definitions |
 | `examples/` | Example Bolt programs |
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development setup, architecture,
+and pull request guidelines.
+
+## Security
+
+To report a security vulnerability, see [`SECURITY.md`](SECURITY.md).
 
 ## License
 
