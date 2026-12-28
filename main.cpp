@@ -12,23 +12,23 @@ int main(int argc, char* argv[]) {
         normalRun(std::string(args.getArg("build").value_or("main.blt")), OUTPUT);
     }
 
-    if (args.hasArg("debug")) {
+    else if (args.hasArg("debug")) {
         debugRun(std::string(args.getArg("debug").value_or("main.blt")), OUTPUT);
     }
 
-    if (args.hasArg("time")) {
+    else if (args.hasArg("time")) {
         timeRun(std::string(args.getArg("time").value_or("main.blt")), OUTPUT);
     }
 
-    if (args.hasArg("check")) {
+    else if (args.hasArg("check")) {
         checkRun(std::string(args.getArg("check").value_or("main.blt")));
     }
 
-    if (args.hasArg("direct")) {
+    else if (args.hasArg("direct")) {
         run(std::string(args.getArg("direct").value_or("")), OUTPUT);
     }
 
-    if (args.hasArg("package")) {
+    else if (args.hasArg("package")) {
 #ifdef _WIN32
         create_package_executable(std::string(args.getArg("-C").value_or("BVM-CPOOL")),
                                   std::string(args.getArg("-B").value_or("main.bvm")),
