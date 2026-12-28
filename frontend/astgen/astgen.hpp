@@ -19,6 +19,7 @@ struct FnArg {
 struct Literal {
     int value;
     bool is_string = false;
+    bool is_char = false;
 };
 
 struct VarRead {

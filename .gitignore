@@ -4,6 +4,7 @@ __pycache__/
 *.ilk
 *.env
 cmake-build*/
+build*/
 
 # File used for tests!
 ignore.blt 

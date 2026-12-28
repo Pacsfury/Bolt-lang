@@ -81,10 +81,10 @@ NodeId parse_primary(ParserState& state, AST& ast) {
             return ast.add_node(Node{Literal{std::stoi(std::string(current.value))}});
         }
         case tokens::c_char: {
-            return ast.add_node(Node{Literal{static_cast<unsigned char>(current.value[0])}});
+            return ast.add_node(Node{Literal{static_cast<unsigned char>(current.value[0]), false, true}});
         }
         case tokens::c_str: {
-            return ast.add_node(Node{Literal{ast.add_string(current.value), true}});
+            return ast.add_node(Node{Literal{ast.add_string(current.value), true, false}});
         }
         case tokens::identifier: {
             if (peek_token(state).type == tokens::l_paren) {

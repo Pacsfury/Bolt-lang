@@ -14,6 +14,7 @@ add_library(frontend STATIC
     debug/errors.cpp
     debug/print.cpp
     frontend/astgen/astgen.cpp
+    frontend/checker/functions.cpp
     frontend/checker/structure.cpp
     frontend/checker/variables.cpp
     frontend/lexer/tokens.cpp
