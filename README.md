@@ -29,9 +29,9 @@ and compiling source into bytecode for the Bolt Virtual Machine (BVM).
 
 | Status | Features |
 | --- | --- |
-| Supported | Variables, constants, input/output, arithmetic, equality, scopes, functions, imports, while loops, and if-else, packaging, debug, direct and time modes, functions return, type annotations |
-| Experimental | Function return values and type annotations enforcement |
-| Not implemented | Enforced type checking and match-case |
+| Supported | Variables, constants, input/output, arithmetic, equality, scopes, functions, imports, while loops, and if-else, packaging, debug, direct and time modes, functions return, type annotations, enforced type checking for functions |
+| Experimental | -.- |
+| Not implemented |  Match-case, FFI, embedding, enforced type checking for variables |
 
 > Bolt is experimental; syntax and command-line behavior may change
 
